@@ -387,7 +387,7 @@ final class UnlockEngine: ObservableObject {
         if preview {
             successFlash = true
             StatsStore.shared.record("Preview: \(source)", success: true)
-            after(1.4) { OverlayController.shared.closePreview() }
+            after(1.4 + store.s.successHold) { OverlayController.shared.closePreview() }
             return
         }
         guard blockedReason == nil else { banner = blockedReason; return }
@@ -403,12 +403,16 @@ final class UnlockEngine: ObservableObject {
         // Stop the input bridge (so it can't capture our own keystrokes) and give keyboard focus back
         // to the lock screen's password field. The card stays put and shows its success animation.
         LockInputBridge.shared.stop()
-        OverlayController.shared.releaseFocus()
-        PasswordInjector.unlock(password: pw) {
-            Log.info("Password typed; waiting for macOS to unlock")
-            let w = DispatchWorkItem { [weak self] in self?.unlockDidTimeout() }
-            self.unlockTimeoutWork = w
-            DispatchQueue.main.asyncAfter(deadline: .now() + self.store.s.unlockTimeout, execute: w)
+        // Optionally let the "Unlocked" screen show for a while before macOS actually unlocks.
+        after(max(0, store.s.successHold)) { [weak self] in
+            guard let self, self.isLocked, self.unlocking else { return }
+            OverlayController.shared.releaseFocus()
+            PasswordInjector.unlock(password: pw) {
+                Log.info("Password typed; waiting for macOS to unlock")
+                let w = DispatchWorkItem { [weak self] in self?.unlockDidTimeout() }
+                self.unlockTimeoutWork = w
+                DispatchQueue.main.asyncAfter(deadline: .now() + self.store.s.unlockTimeout, execute: w)
+            }
         }
     }
 
