@@ -68,6 +68,18 @@ struct MethodConfigView: View {
         case .slideToUnlock:
             SkinPicker(method: m)
             Text("Tip: use as the relaxed method for trusted networks/devices.").foregroundStyle(.secondary)
+        case .chargerRhythm:
+            Picker("Mode", selection: store.str(m, "mode", "rhythm")) {
+                Text("Plug rhythm").tag("rhythm"); Text("Charging above a battery level").tag("state")
+            }.frame(width: 340)
+            if store.p(m, "mode", "rhythm") == "state" {
+                NumberControl(label: "Battery at least (%)", value: store.int(m, "level", 50), range: 0...100)
+            } else {
+                TextField("Rhythm (. = quick plug, - = leave plugged 2 s), e.g. ..-", text: store.str(m, "template", "..-")).textFieldStyle(.roundedBorder).frame(width: 340)
+                Text("Unplug, then plug and unplug in your rhythm. Stay unplugged 3 seconds to submit. Works with MagSafe and USB-C.").font(.caption).foregroundStyle(.secondary)
+            }
+        case .wordle:
+            Text("\(WordBank.answers.count) built-in answers. Guesses are checked against the macOS dictionary.").foregroundStyle(.secondary)
         case .usbKey:
             SkinPicker(method: m)
             NumberControl(label: "Delay if already plugged in (s)", value: store.int(m, "delay", 2), range: 0...60)
@@ -90,6 +102,14 @@ struct MethodConfigView: View {
             SequenceBuilder(title: "Colour sequence", options: NamedColor.allCases.map { ($0.rawValue, $0.rawValue.capitalized) }, value: store.str(m, "template", "red,green,blue"))
         case .lightBlink:
             TextField("Blink code (. = short, - = long), e.g. ..-", text: store.str(m, "template", "..-")).textFieldStyle(.roundedBorder).frame(width: 320)
+        case .winkCode:
+            SequenceBuilder(title: "Wink sequence", options: WinkToken.allCases.map { ($0.rawValue, $0.title) }, value: store.str(m, "template", "left,double,right"))
+            Toggle("Swap left and right (if your winks read the wrong way round)", isOn: store.bool(m, "swap", false))
+            Text("Look at the camera with your eyes open for the first second while it calibrates. Normal single blinks are ignored.").font(.caption).foregroundStyle(.secondary)
+            WinkLivePreview()
+        case .coverCode:
+            TextField("Shadow code (. = quick cover, - = hold ¾ s), e.g. .-.", text: store.str(m, "template", ".-.")).textFieldStyle(.roundedBorder).frame(width: 320)
+            Text("Cover the camera with your hand or finger. Pause 2 seconds to submit. (Apple silicon Macs don't let apps read the ambient light sensor, so this uses the camera.)").font(.caption).foregroundStyle(.secondary)
         case .hydration:
             Text("Uses Vision image classification to spot a cup/glass/bottle. For fun, not security.").foregroundStyle(.secondary)
         case .exercise:

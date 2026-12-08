@@ -397,12 +397,14 @@ final class SettingsStore: ObservableObject {
         switch m {
         case .pin, .password, .pattern, .emojiPassword, .pianoMelody, .safeDial, .rotaryDial, .qrCode, .morse, .passphrase:
             return hasSecret(m, "secret")
-        case .handGesture, .colorSequence, .lightBlink, .clapPattern, .melody, .instrument, .doodle, .forcePressure, .lidAngle, .expression:
+        case .handGesture, .colorSequence, .lightBlink, .winkCode, .coverCode, .clapPattern, .melody, .instrument, .doodle, .forcePressure, .lidAngle, .expression:
             return !p(m, "template").isEmpty
         case .brightnessVolume:
             return !p(m, "brightness").isEmpty
         case .usbKey:
             return !p(m, "keys").isEmpty
+        case .chargerRhythm:
+            return p(m, "mode", "rhythm") == "state" || !p(m, "template").isEmpty
         case .face:
             return FaceStore.shared.count > 0
         case .objectKey:

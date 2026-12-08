@@ -85,6 +85,8 @@ Every method can be the main unlock, part of a chain, a gatekeeper challenge or 
 | Hydration Check | Hold up a drink and take a sip. |
 | Push-Ups / Squats | Do squats, push-ups or jumping jacks for the webcam. |
 | Rock, Paper, Scissors | Beat the Mac best-of-three using hand signs. |
+| Blink / Wink Code | Left winks, right winks and double blinks in a secret order. Hands-free, so it works while you're holding a coffee. |
+| Shadow Code | Cover and uncover the camera in a secret pattern, like a shadow-puppet code. Quick cover = dot, longer = dash. |
 
 ### Audio & Voice
 | Method | What you do |
@@ -104,6 +106,7 @@ Every method can be the main unlock, part of a chain, a gatekeeper challenge or 
 | Lid Angle Code | Move your MacBook lid through a secret sequence of angles. |
 | Brightness + Volume Code | Set brightness and volume to secret levels. |
 | Spam Click | Click like crazy: 30 clicks in 3 seconds. |
+| Charger Plug Rhythm | Plug and unplug the MagSafe or USB-C charger in a secret rhythm, or just be charging above a set battery level. |
 
 ### Mini-Games
 | Method | What you do |
@@ -123,6 +126,7 @@ Every method can be the main unlock, part of a chain, a gatekeeper challenge or 
 | Sliding Puzzle | Solve a sliding tile puzzle. |
 | Steadiness Test | Keep the cursor in a moving circle (breathalyzer mode). |
 | Riddle Me This | Answer a riddle. |
+| Word Guess | Wordle-style: guess the 5-letter word in 6 tries on an on-screen keyboard. |
 
 ### Luck & Mysticism
 | Method | What you do |

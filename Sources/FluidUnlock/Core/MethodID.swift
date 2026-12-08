@@ -44,15 +44,15 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
     // Classic
     case pin, password, pattern, emojiPassword, pianoMelody, safeDial, rotaryDial, simonSays, slideToUnlock, holdToUnlock, pressAnyKey
     // Vision
-    case face, expression, handGesture, qrCode, objectKey, colorSequence, lightBlink, hydration, exercise, rockPaperScissors
+    case face, expression, handGesture, qrCode, objectKey, colorSequence, lightBlink, hydration, exercise, rockPaperScissors, winkCode, coverCode
     // Audio
     case passphrase, clapPattern, melody, scream, instrument
     // Hardware
-    case touchID, morse, konami, doodle, forcePressure, lidAngle, brightnessVolume, keyboardSmash, usbKey
+    case touchID, morse, konami, doodle, forcePressure, lidAngle, brightnessVolume, keyboardSmash, usbKey, chargerRhythm
     // Games
     case pong, flappy, snake, invaders, whackAMole
     // Brain
-    case mathQuiz, trivia, typingTest, captcha, slidingPuzzle, steadiness, riddle
+    case mathQuiz, trivia, typingTest, captcha, slidingPuzzle, steadiness, riddle, wordle
     // Luck
     case slotMachine, tarot, coinFlip, fortuneCookie
     // Conditional
@@ -63,11 +63,11 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
     var category: MethodCategory {
         switch self {
         case .pin, .password, .pattern, .emojiPassword, .pianoMelody, .safeDial, .rotaryDial, .simonSays, .slideToUnlock, .holdToUnlock, .pressAnyKey: return .classic
-        case .face, .expression, .handGesture, .qrCode, .objectKey, .colorSequence, .lightBlink, .hydration, .exercise, .rockPaperScissors: return .vision
+        case .face, .expression, .handGesture, .qrCode, .objectKey, .colorSequence, .lightBlink, .hydration, .exercise, .rockPaperScissors, .winkCode, .coverCode: return .vision
         case .passphrase, .clapPattern, .melody, .scream, .instrument: return .audio
-        case .touchID, .morse, .konami, .doodle, .forcePressure, .lidAngle, .brightnessVolume, .keyboardSmash, .usbKey: return .hardware
+        case .touchID, .morse, .konami, .doodle, .forcePressure, .lidAngle, .brightnessVolume, .keyboardSmash, .usbKey, .chargerRhythm: return .hardware
         case .pong, .flappy, .snake, .invaders, .whackAMole: return .games
-        case .mathQuiz, .trivia, .typingTest, .captcha, .slidingPuzzle, .steadiness, .riddle: return .brain
+        case .mathQuiz, .trivia, .typingTest, .captcha, .slidingPuzzle, .steadiness, .riddle, .wordle: return .brain
         case .slotMachine, .tarot, .coinFlip, .fortuneCookie: return .luck
         case .weatherPassword, .timePin, .batteryPin, .moonPhase: return .conditional
         }
@@ -110,6 +110,10 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
         case .brightnessVolume: return "Brightness + Volume Code"
         case .keyboardSmash: return "Spam Click"
         case .usbKey: return "USB Hardware Key"
+        case .winkCode: return "Blink / Wink Code"
+        case .coverCode: return "Shadow Code"
+        case .chargerRhythm: return "Charger Plug Rhythm"
+        case .wordle: return "Word Guess"
         case .pong: return "Pong"
         case .flappy: return "Flappy Thing"
         case .snake: return "Snake"
@@ -170,6 +174,10 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
         case .brightnessVolume: return "sun.max"
         case .keyboardSmash: return "cursorarrow.click.2"
         case .usbKey: return "key.horizontal.fill"
+        case .winkCode: return "eye.half.closed"
+        case .coverCode: return "hand.raised.fill"
+        case .chargerRhythm: return "powerplug.fill"
+        case .wordle: return "character.textbox"
         case .pong: return "circle.and.line.horizontal"
         case .flappy: return "bird"
         case .snake: return "scribble"
@@ -230,6 +238,10 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
         case .brightnessVolume: return "Set brightness and volume to secret levels with the function keys."
         case .keyboardSmash: return "Click like crazy: 30 clicks in 3 seconds."
         case .usbKey: return "Plug in a USB drive or device you've registered as a key."
+        case .winkCode: return "Left winks, right winks and double blinks in a secret order. Hands-free."
+        case .coverCode: return "Cover and uncover the camera in a secret pattern, like a shadow-puppet code."
+        case .chargerRhythm: return "Plug and unplug the charger in a secret rhythm, or be charging above a set level."
+        case .wordle: return "Guess the 5-letter word in 6 tries."
         case .pong: return "Score 3 points against the Mac."
         case .flappy: return "Flap through 5 pipes."
         case .snake: return "Eat 5 apples."
@@ -259,7 +271,7 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
              .handGesture, .qrCode, .objectKey, .colorSequence, .lightBlink,
              .passphrase, .clapPattern, .melody, .instrument,
              .morse, .doodle, .forcePressure, .lidAngle, .brightnessVolume, .usbKey,
-             .timePin, .batteryPin:
+             .winkCode, .coverCode, .chargerRhythm, .timePin, .batteryPin:
             return .secret
         case .face, .touchID, .expression:
             return .biometric
@@ -292,7 +304,7 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .pin, .password, .pattern, .emojiPassword, .pianoMelody, .safeDial, .rotaryDial, .face, .handGesture, .qrCode, .objectKey,
              .colorSequence, .lightBlink, .passphrase, .clapPattern, .melody, .instrument, .morse, .doodle, .forcePressure, .lidAngle,
-             .brightnessVolume, .expression, .usbKey:
+             .brightnessVolume, .expression, .usbKey, .winkCode, .coverCode, .chargerRhythm:
             return true
         default: return false
         }
