@@ -178,6 +178,7 @@ struct MethodsPane: View {
 
 struct PolicyPane: View {
     @EnvironmentObject var store: SettingsStore
+    @State private var reordering = false
     var body: some View {
         Form {
             Section("When the lock screen opens") {
@@ -213,11 +214,20 @@ struct PolicyPane: View {
                     ForEach(store.s.factors) { m in
                         HStack { Image(systemName: m.symbol); Text(m.title); Spacer(); StrengthBadge(strength: m.strength) }
                     }
-                    .onMove { store.s.factors.move(fromOffsets: $0, toOffset: $1) }
+                    .onMove { store.s.factors.move(fromOffsets: $0, toOffset: $1); store.s.customMethodOrder = true }
                     .onDelete { store.s.factors.remove(atOffsets: $0) }
                 }
                 .frame(minHeight: 140)
-                Text("Drag to reorder (order matters in Chain mode).").font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Button("Reorder Methods…") { reordering = true }
+                    Button("Reset to Default Order") {
+                        store.s.factors.sort { (MethodID.allCases.firstIndex(of: $0) ?? 0) < (MethodID.allCases.firstIndex(of: $1) ?? 0) }
+                        store.s.customMethodOrder = false
+                    }
+                    .disabled(!store.s.customMethodOrder)
+                }
+                Text(store.s.customMethodOrder ? "Using your own order on the lock screen switcher (and in Chain mode)."
+                     : "Using the Unlock Methods order on the lock screen switcher. Reorder to choose your own.").font(.caption).foregroundStyle(.secondary)
                 if store.s.factors.contains(where: { $0.isFun }) && store.s.mode != .chain {
                     Label("Some enabled methods are challenges or luck — anyone could pass them. Consider making them gatekeepers instead.", systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.orange)
@@ -259,6 +269,7 @@ struct PolicyPane: View {
             }
         }
         .formStyle(.grouped)
+        .sheet(isPresented: $reordering) { ReorderMethodsSheet() }
     }
 }
 
@@ -821,5 +832,48 @@ struct PathRow: View {
             Button("Choose…") { if let p = pickFile(dirs: dirs, types: types) { path = p } }
             if !path.isEmpty { Button { path = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.borderless) }
         }
+    }
+}
+
+
+/// Drag (or use the arrows) to set the order methods appear in on the lock screen switcher.
+struct ReorderMethodsSheet: View {
+    @EnvironmentObject var store: SettingsStore
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Reorder Methods").font(.title2.bold())
+            Text("Drag methods, or use the arrows. This is the order on the lock screen switcher and in Chain mode.").foregroundStyle(.secondary)
+            List {
+                ForEach(Array(store.s.factors.enumerated()), id: \.element) { i, m in
+                    HStack {
+                        Text("\(i + 1).").monospacedDigit().foregroundStyle(.secondary).frame(width: 26, alignment: .trailing)
+                        Image(systemName: m.symbol).frame(width: 22)
+                        Text(m.title)
+                        Spacer()
+                        Button { move(i, by: -1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.borderless).disabled(i == 0)
+                        Button { move(i, by: 1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.borderless).disabled(i == store.s.factors.count - 1)
+                    }
+                }
+                .onMove { store.s.factors.move(fromOffsets: $0, toOffset: $1); store.s.customMethodOrder = true }
+            }
+            .frame(minHeight: 320)
+            HStack {
+                Button("Reset to Default Order") {
+                    store.s.factors.sort { (MethodID.allCases.firstIndex(of: $0) ?? 0) < (MethodID.allCases.firstIndex(of: $1) ?? 0) }
+                    store.s.customMethodOrder = false
+                }
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 440, height: 520)
+    }
+    private func move(_ i: Int, by d: Int) {
+        let j = i + d
+        guard store.s.factors.indices.contains(j) else { return }
+        store.s.factors.swapAt(i, j)
+        store.s.customMethodOrder = true
     }
 }

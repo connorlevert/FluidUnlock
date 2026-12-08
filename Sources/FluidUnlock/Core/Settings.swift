@@ -164,6 +164,7 @@ struct AppSettings: Codable {
     var showSwitcher = true
     /// Open on a grid of every method instead of going straight to the default one.
     var showMethodPicker = true
+    var customMethodOrder = false   // switcher uses the factors order instead of the Unlock Methods order
     /// Show a "Click to unlock" screen first; nothing (camera, mic…) starts until it is clicked.
     var clickToStart = true
     /// "click" or "slide" for that first screen.
