@@ -491,7 +491,15 @@ struct USBKeyMethod: View {
         status = ""
         Haptics.tap()
         if skin == "none" { ctx.succeed(); return }
-        withAnimation(.easeInOut(duration: 1.4)) { progress = 1 }
+        // Step the progress ourselves (instead of animating to 1) so themes keep showing their
+        // "verifying" text the whole time; the success screen that follows says it's unlocked.
+        let steps = 84
+        for i in 1...steps {
+            ctx.later(Double(i) / 60) {
+                let x = Double(i) / Double(steps)
+                progress = min(0.99, x < 0.5 ? 2 * x * x : 1 - pow(-2 * x + 2, 2) / 2)
+            }
+        }
         ctx.later(1.5) { ctx.succeed() }
     }
 }
