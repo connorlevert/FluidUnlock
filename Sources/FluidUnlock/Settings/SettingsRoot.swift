@@ -101,7 +101,7 @@ struct OverviewPane: View {
             }
             Section("About") {
                 LabeledContent("GitHub") {
-                    Link("github.com/YOUR-USERNAME/FluidUnlock", destination: URL(string: "https://github.com/YOUR-USERNAME/FluidUnlock")!)
+                    Link("github.com/connorlevert/FluidUnlock", destination: URL(string: "https://github.com/connorlevert/FluidUnlock")!)
                 }
                 LabeledContent("Donate (Bitcoin)") {
                     HStack {
