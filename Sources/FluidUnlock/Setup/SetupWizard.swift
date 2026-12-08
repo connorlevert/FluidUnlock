@@ -8,7 +8,8 @@ struct SetupWizard: View {
     @State private var pwStatus = ""
     @State private var pwOK = Keychain.systemPassword != nil
     @State private var picked: Set<MethodID> = [.pin]
-    private let steps = ["Welcome", "Mac Password", "Permissions", "Pick Methods", "Set Up Methods", "Placement", "Done"]
+    @State private var duressCode = ""
+    private let steps = ["Welcome", "Mac Password", "Permissions", "Pick Methods", "Set Up Methods", "Placement", "Lock Screen & Security", "Done"]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -109,6 +110,8 @@ struct SetupWizard: View {
                 Text("The card sits between the lock screen clock and the password field. Adjust the band if it overlaps anything on your display.")
                 AppearancePane().frame(height: 330)
             }
+        case 6:
+            securityStep
         default:
             VStack(alignment: .leading, spacing: 12) {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 60)).foregroundStyle(.green)
@@ -118,6 +121,54 @@ struct SetupWizard: View {
                 if store.secretFactorCount == 0 {
                     Label("You haven't enabled any secret or biometric method, so anyone at your Mac could unlock it.", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 }
+            }
+        }
+    }
+
+    private var securityStep: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("A few choices for how the lock screen behaves. Everything here can be changed later in Settings.").foregroundStyle(.secondary)
+            GroupBox("Lock screen") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle("Show the full card switcher instead of going straight to an unlock method", isOn: $store.s.showMethodPicker)
+                    Toggle("Show click / slide to unlock first", isOn: $store.s.clickToStart)
+                    if store.s.clickToStart {
+                        Picker("Style", selection: $store.s.startStyle) { Text("Click").tag("click"); Text("Slide").tag("slide") }
+                            .pickerStyle(.segmented).frame(width: 220)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(6)
+            }
+            GroupBox("Intruder capture") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle("Snap a webcam photo of anyone who fails to unlock", isOn: $store.s.intruderPhoto)
+                    Toggle("Record a few seconds of audio too", isOn: $store.s.intruderAudio)
+                    if store.s.intruderPhoto || store.s.intruderAudio {
+                        NumberControl(label: "Capture after failed attempts", value: $store.s.intruderAfter, range: 1...100)
+                    }
+                    Text("You'll get a notification after you unlock if someone was caught. Telegram/Mail alerts are in Settings → Intruders & Duress.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(6)
+            }
+            GroupBox("Duress code") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle("Enable a duress code (a decoy code for when you're forced to unlock)", isOn: $store.s.duressEnabled)
+                    if store.s.duressEnabled {
+                        HStack {
+                            SecureField("Duress PIN/password", text: $duressCode).textFieldStyle(.roundedBorder).frame(width: 220)
+                            Button("Save") { store.s.duressHash = Secret.digest(duressCode, scope: "duress"); duressCode = "" }.disabled(duressCode.isEmpty)
+                            SavedLabel(saved: !store.s.duressHash.isEmpty)
+                        }
+                        Toggle("Hide every open app", isOn: $store.s.duressHideApps)
+                        Toggle("Quit web browsers", isOn: $store.s.duressQuitBrowsers)
+                        Toggle("Silently capture photo/audio and send alerts", isOn: $store.s.duressAlert)
+                        Toggle("Fake a crash, then go dark and lock again", isOn: $store.s.duressFakeCrash)
+                        Text("Works in the PIN and Password methods. Many more duress actions are in Settings → Intruders & Duress.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(6)
             }
         }
     }

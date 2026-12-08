@@ -163,9 +163,9 @@ struct AppSettings: Codable {
     var accentHex = "#5AC8FA"
     var showSwitcher = true
     /// Open on a grid of every method instead of going straight to the default one.
-    var showMethodPicker = false
+    var showMethodPicker = true
     /// Show a "Click to unlock" screen first; nothing (camera, mic…) starts until it is clicked.
-    var clickToStart = false
+    var clickToStart = true
     /// "click" or "slide" for that first screen.
     var startStyle = "click"
     /// Skin of the slider on that first screen (same skins as Slide to Unlock).
