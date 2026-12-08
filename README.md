@@ -8,6 +8,8 @@ Your normal Mac password and Touch ID always keep working.
 
 ## Screenshots
 
+<p align="center"><img src="docs/screenshots/lock-screen.jpg" alt="FluidUnlock's method switcher on the macOS lock screen" width="900"><br><sub>The method switcher on the real lock screen</sub></p>
+
 | | | |
 |:-:|:-:|:-:|
 | <img src="docs/screenshots/slideToUnlock_ios6.jpg" alt="Slide to Unlock — iOS 6" width="280"><br><sub>Slide to Unlock — iOS 6</sub> | <img src="docs/screenshots/pin_aqua.jpg" alt="PIN — Aqua" width="280"><br><sub>PIN — Aqua</sub> | <img src="docs/screenshots/pin_hacker.jpg" alt="PIN — Hacker" width="280"><br><sub>PIN — Hacker</sub> |
