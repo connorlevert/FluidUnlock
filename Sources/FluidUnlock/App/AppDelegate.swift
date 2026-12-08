@@ -106,6 +106,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         let intruders = IntruderService.shared.records.count
         if intruders > 0 { line("Intruders caught: \(intruders)", symbol: "person.fill.questionmark") }
+        let credit = NSMenuItem(title: "© 2026 Connor Le Vert", action: nil, keyEquivalent: "")
+        credit.attributedTitle = NSAttributedString(string: "© 2026 Connor Le Vert", attributes: [
+            .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize), .foregroundColor: NSColor.secondaryLabelColor])
+        credit.isEnabled = false
+        menu.addItem(credit)
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
