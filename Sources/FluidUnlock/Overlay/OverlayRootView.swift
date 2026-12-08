@@ -324,6 +324,17 @@ private struct UnlockSuccessView: View {
     @State private var open = false
     @State private var ripple = false
     var body: some View {
+        VStack(spacing: 14) {
+            padlock
+            Text("Unlocked").font(.title3.weight(.semibold)).foregroundStyle(.white)
+                .opacity(open ? 1 : 0).offset(y: open ? 0 : 6)
+        }
+        .onAppear {
+            withAnimation(.spring(duration: 0.45, bounce: 0.35)) { open = true }
+            withAnimation(.easeOut(duration: 0.9)) { ripple = true }
+        }
+    }
+    private var padlock: some View {
         ZStack {
             Circle().stroke(theme.accent.opacity(0.5), lineWidth: 2)
                 .frame(width: 120, height: 120)
@@ -334,10 +345,6 @@ private struct UnlockSuccessView: View {
                 .font(.system(size: 54, weight: .semibold))
                 .foregroundStyle(theme.accent)
                 .contentTransition(.symbolEffect(.replace))
-        }
-        .onAppear {
-            withAnimation(.spring(duration: 0.45, bounce: 0.35)) { open = true }
-            withAnimation(.easeOut(duration: 0.9)) { ripple = true }
         }
     }
 }
