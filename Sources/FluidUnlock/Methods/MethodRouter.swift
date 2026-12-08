@@ -55,6 +55,7 @@ struct MethodRouter: View {
         case .snake: SnakeMethod()
         case .invaders: InvadersMethod()
         case .whackAMole: WhackMethod()
+        case .minesweeper: MinesweeperMethod()
         case .mathQuiz: MathMethod()
         case .trivia: TriviaMethod()
         case .typingTest: TypingMethod()

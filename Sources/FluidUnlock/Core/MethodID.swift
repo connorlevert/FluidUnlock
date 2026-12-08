@@ -50,7 +50,7 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
     // Hardware
     case touchID, morse, konami, doodle, forcePressure, lidAngle, brightnessVolume, keyboardSmash, chargerRhythm
     // Games
-    case pong, flappy, snake, invaders, whackAMole
+    case pong, flappy, snake, invaders, whackAMole, minesweeper
     // Brain
     case mathQuiz, trivia, typingTest, captcha, slidingPuzzle, steadiness, riddle, wordle
     // Luck
@@ -66,7 +66,7 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
         case .face, .expression, .handGesture, .qrCode, .objectKey, .colorSequence, .lightBlink, .hydration, .exercise, .rockPaperScissors, .winkCode, .coverCode: return .vision
         case .passphrase, .clapPattern, .melody, .scream, .instrument: return .audio
         case .touchID, .morse, .konami, .doodle, .forcePressure, .lidAngle, .brightnessVolume, .keyboardSmash, .chargerRhythm: return .hardware
-        case .pong, .flappy, .snake, .invaders, .whackAMole: return .games
+        case .pong, .flappy, .snake, .invaders, .whackAMole, .minesweeper: return .games
         case .mathQuiz, .trivia, .typingTest, .captcha, .slidingPuzzle, .steadiness, .riddle, .wordle: return .brain
         case .slotMachine, .tarot, .coinFlip, .fortuneCookie: return .luck
         case .weatherPassword, .timePin, .batteryPin, .moonPhase: return .conditional
@@ -119,6 +119,7 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
         case .snake: return "Snake"
         case .invaders: return "Space Intruders"
         case .whackAMole: return "Whack-a-Mole"
+        case .minesweeper: return "Minesweeper"
         case .mathQuiz: return "Math Quiz"
         case .trivia: return "Trivia"
         case .typingTest: return "Typing Speed Test"
@@ -183,6 +184,7 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
         case .snake: return "scribble"
         case .invaders: return "ant"
         case .whackAMole: return "hammer.circle"
+        case .minesweeper: return "flag.fill"
         case .mathQuiz: return "function"
         case .trivia: return "questionmark.bubble"
         case .typingTest: return "speedometer"
@@ -247,6 +249,7 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
         case .snake: return "Eat 5 apples."
         case .invaders: return "Clear the wave of space intruders."
         case .whackAMole: return "Whack 10 moles before time runs out."
+        case .minesweeper: return "Clear the minefield without hitting a mine."
         case .mathQuiz: return "Solve mental maths problems."
         case .trivia: return "Answer trivia questions correctly."
         case .typingTest: return "Type a pangram faster than your target WPM."

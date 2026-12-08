@@ -147,6 +147,10 @@ struct MethodConfigView: View {
         case .flappy: NumberControl(label: "Pipes to pass", value: store.int(m, "target", 5), range: 1...100)
         case .snake: NumberControl(label: "Apples", value: store.int(m, "target", 5), range: 1...100)
         case .whackAMole: NumberControl(label: "Moles", value: store.int(m, "target", 10), range: 1...100)
+        case .minesweeper:
+            NumberControl(label: "Grid size (n×n)", value: store.int(m, "size", 8), range: 5...16)
+            NumberControl(label: "Mines", value: store.int(m, "mines", 10), range: 1...60)
+            Text("Your first click is always safe. Use the flag button to switch between digging and flagging.").font(.caption).foregroundStyle(.secondary)
         case .invaders: Text("Clear all 18 intruders.").foregroundStyle(.secondary)
         case .mathQuiz:
             Picker("Difficulty", selection: store.str(m, "difficulty", "medium")) { Text("Easy").tag("easy"); Text("Medium").tag("medium"); Text("Hard").tag("hard") }.frame(width: 300)

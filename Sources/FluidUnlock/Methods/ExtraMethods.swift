@@ -429,3 +429,123 @@ struct WordleMethod: View {
         return res
     }
 }
+
+// MARK: - Minesweeper
+
+struct MinesweeperMethod: View {
+    @EnvironmentObject var ctx: ChallengeContext
+    @Environment(\.theme) var theme
+    @State private var n = 8
+    @State private var mineCount = 10
+    @State private var mines: Set<Int> = []
+    @State private var open: Set<Int> = []
+    @State private var flags: Set<Int> = []
+    @State private var flagMode = false
+    @State private var boom: Int?
+    @State private var started = false
+
+    var body: some View {
+        let cell = min(30, 300 / CGFloat(n))
+        HStack(alignment: .center, spacing: 18) {
+            VStack(spacing: 2) {
+                ForEach(0..<n, id: \.self) { r in
+                    HStack(spacing: 2) {
+                        ForEach(0..<n, id: \.self) { c in tile(r * n + c, size: cell) }
+                    }
+                }
+            }
+            .padding(6)
+            .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 8))
+            VStack(alignment: .leading, spacing: 12) {
+                Label("\(max(0, mineCount - flags.count))", systemImage: "flag.fill").font(.title3.monospacedDigit())
+                Button { flagMode.toggle(); Synth.shared.click() } label: {
+                    Label(flagMode ? "Flagging" : "Digging", systemImage: flagMode ? "flag.fill" : "hand.point.up.left.fill")
+                        .frame(width: 110, height: 32)
+                        .background(flagMode ? Color.orange.opacity(0.8) : Color.white.opacity(0.15), in: Capsule())
+                }
+                .buttonStyle(.hit)
+                Text("Clear every safe square").font(.caption).opacity(0.7)
+            }
+        }
+        .onAppear(perform: reset)
+    }
+
+    private func tile(_ i: Int, size: CGFloat) -> some View {
+        let isOpen = open.contains(i)
+        return Button { tap(i) } label: {
+            ZStack {
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(isOpen ? (i == boom ? Color.red.opacity(0.8) : Color.white.opacity(0.06)) : Color.white.opacity(0.22))
+                if isOpen {
+                    if mines.contains(i) { Text("💣").font(.system(size: size * 0.55)) }
+                    else if let k = Optional(count(i)), k > 0 {
+                        Text("\(k)").font(.system(size: size * 0.55, weight: .heavy, design: .rounded)).foregroundStyle(numberColor(k))
+                    }
+                } else if flags.contains(i) {
+                    Image(systemName: "flag.fill").font(.system(size: size * 0.45)).foregroundStyle(.orange)
+                }
+            }
+            .frame(width: size, height: size)
+        }
+        .buttonStyle(.hit)
+    }
+
+    private func numberColor(_ k: Int) -> Color {
+        [Color(red: 0.4, green: 0.7, blue: 1), .green, Color(red: 1, green: 0.4, blue: 0.4), Color(red: 0.7, green: 0.5, blue: 1),
+         .orange, .cyan, .pink, .white][min(k, 8) - 1]
+    }
+
+    private func neighbours(_ i: Int) -> [Int] {
+        let r = i / n, c = i % n
+        var out: [Int] = []
+        for dr in -1...1 { for dc in -1...1 where !(dr == 0 && dc == 0) {
+            let rr = r + dr, cc = c + dc
+            if rr >= 0, rr < n, cc >= 0, cc < n { out.append(rr * n + cc) }
+        } }
+        return out
+    }
+
+    private func count(_ i: Int) -> Int { neighbours(i).filter { mines.contains($0) }.count }
+
+    private func reset() {
+        n = max(5, min(16, ctx.store.pInt(.minesweeper, "size", 8)))
+        mineCount = max(1, min(n * n - 9, ctx.store.pInt(.minesweeper, "mines", 10)))
+        mines = []; open = []; flags = []; boom = nil; started = false; flagMode = false
+    }
+
+    private func tap(_ i: Int) {
+        guard boom == nil, !open.contains(i) else { return }
+        Synth.shared.click()
+        if flagMode {
+            if flags.contains(i) { flags.remove(i) } else { flags.insert(i) }
+            return
+        }
+        guard !flags.contains(i) else { return }
+        if !started {
+            // First click is always safe, and opens an area.
+            let safe = Set([i] + neighbours(i))
+            mines = Set((0..<(n * n)).filter { !safe.contains($0) }.shuffled().prefix(mineCount))
+            started = true
+        }
+        if mines.contains(i) {
+            boom = i
+            open.formUnion(mines)
+            Haptics.failure()
+            ctx.fail("💥 Boom! New minefield…", attempt: false)
+            ctx.later(1.4) { reset() }
+            return
+        }
+        // Flood-fill empty squares.
+        var stack = [i]
+        while let j = stack.popLast() {
+            guard !open.contains(j), !flags.contains(j) else { continue }
+            open.insert(j)
+            if count(j) == 0 { stack.append(contentsOf: neighbours(j).filter { !open.contains($0) }) }
+        }
+        if open.count == n * n - mines.count {
+            Haptics.align()
+            flags = mines
+            ctx.later(0.4) { ctx.succeed() }
+        }
+    }
+}

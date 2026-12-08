@@ -128,6 +128,7 @@ Every method can be the main unlock, part of a chain, a gatekeeper challenge or 
 | Snake | Eat 5 apples. |
 | Space Intruders | Clear the wave. |
 | Whack-a-Mole | Whack 10 moles before time runs out. |
+| Minesweeper | Clear the minefield without hitting a mine. First click is always safe; adjustable grid size and mine count. |
 
 ### Brain & Captchas
 | Method | What you do |
