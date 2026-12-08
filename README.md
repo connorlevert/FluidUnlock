@@ -74,6 +74,7 @@ Every method can be the main unlock, part of a chain, a gatekeeper challenge or 
 |---|---|
 | PIN 🎨 | Numeric PIN, 4–12 digits. Optional scrambled keypad, "require pressing OK" and duress code. |
 | Password | A separate FluidUnlock password (not your Mac password). |
+| USB Hardware Key 🎨 | Plug in a registered USB drive or device. Theme "None" unlocks instantly; other themes play a verifying animation. Adjustable delay if the key is already plugged in. |
 | Pattern 🎨 | Android-style pattern on a 3×3 up to 9×9 grid. |
 | Emoji Password | Pick your secret emojis in order. |
 | Piano Melody | Play a secret tune on an on-screen piano. |
@@ -111,7 +112,6 @@ Every method can be the main unlock, part of a chain, a gatekeeper challenge or 
 ### Trackpad & Hardware
 | Method | What you do |
 |---|---|
-| USB Hardware Key 🎨 | Plug in a registered USB drive or device. Theme "None" unlocks instantly; other themes play a verifying animation. Adjustable delay if the key is already plugged in. |
 | Konami Code | ↑ ↑ ↓ ↓ ← → ← → B A on an on-screen pad. |
 | Drawing | Click and drag to draw your secret shape. |
 | Force Touch Pressure Code | A rhythm of light taps and hard Force Clicks. |

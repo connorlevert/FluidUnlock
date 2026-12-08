@@ -42,13 +42,13 @@ enum MethodStrength: String {
 
 enum MethodID: String, Codable, CaseIterable, Identifiable {
     // Classic
-    case pin, password, pattern, emojiPassword, pianoMelody, safeDial, rotaryDial, simonSays, slideToUnlock, holdToUnlock, pressAnyKey
+    case pin, password, usbKey, pattern, emojiPassword, pianoMelody, safeDial, rotaryDial, simonSays, slideToUnlock, holdToUnlock, pressAnyKey
     // Vision
     case face, expression, handGesture, qrCode, objectKey, colorSequence, lightBlink, hydration, exercise, rockPaperScissors, winkCode, coverCode
     // Audio
     case passphrase, clapPattern, melody, scream, instrument
     // Hardware
-    case touchID, morse, konami, doodle, forcePressure, lidAngle, brightnessVolume, keyboardSmash, usbKey, chargerRhythm
+    case touchID, morse, konami, doodle, forcePressure, lidAngle, brightnessVolume, keyboardSmash, chargerRhythm
     // Games
     case pong, flappy, snake, invaders, whackAMole
     // Brain
@@ -62,10 +62,10 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
 
     var category: MethodCategory {
         switch self {
-        case .pin, .password, .pattern, .emojiPassword, .pianoMelody, .safeDial, .rotaryDial, .simonSays, .slideToUnlock, .holdToUnlock, .pressAnyKey: return .classic
+        case .pin, .password, .usbKey, .pattern, .emojiPassword, .pianoMelody, .safeDial, .rotaryDial, .simonSays, .slideToUnlock, .holdToUnlock, .pressAnyKey: return .classic
         case .face, .expression, .handGesture, .qrCode, .objectKey, .colorSequence, .lightBlink, .hydration, .exercise, .rockPaperScissors, .winkCode, .coverCode: return .vision
         case .passphrase, .clapPattern, .melody, .scream, .instrument: return .audio
-        case .touchID, .morse, .konami, .doodle, .forcePressure, .lidAngle, .brightnessVolume, .keyboardSmash, .usbKey, .chargerRhythm: return .hardware
+        case .touchID, .morse, .konami, .doodle, .forcePressure, .lidAngle, .brightnessVolume, .keyboardSmash, .chargerRhythm: return .hardware
         case .pong, .flappy, .snake, .invaders, .whackAMole: return .games
         case .mathQuiz, .trivia, .typingTest, .captcha, .slidingPuzzle, .steadiness, .riddle, .wordle: return .brain
         case .slotMachine, .tarot, .coinFlip, .fortuneCookie: return .luck
