@@ -169,7 +169,7 @@ final class UnlockEngine: ObservableObject {
         } else {
             switch s.mode {
             case .anyOf:
-                choices = factorPool
+                choices = factorPool.sorted { (MethodID.allCases.firstIndex(of: $0) ?? 0) < (MethodID.allCases.firstIndex(of: $1) ?? 0) }
                 let first = choices.contains(s.defaultMethod) ? s.defaultMethod : choices[0]
                 factorSteps = [first]
             case .chain:
