@@ -222,7 +222,11 @@ final class OverlayController {
         w.ignoresMouseEvents = true
         w.isReleasedWhenClosed = false
         w.backgroundColor = .black
-        w.contentView = NSHostingView(rootView: OverlayRootView(screenHeight: f.height, isPreview: true)
+        let wallpaper = UnlockEngine.demoMode ? NSWorkspace.shared.desktopImageURL(for: screen).flatMap { NSImage(contentsOf: $0) } : nil
+        w.contentView = NSHostingView(rootView: ZStack {
+            if let wallpaper { Image(nsImage: wallpaper).resizable().aspectRatio(contentMode: .fill).frame(width: r.width, height: r.height).clipped() }
+            OverlayRootView(screenHeight: f.height, isPreview: true)
+        }
             .environmentObject(UnlockEngine.shared).environmentObject(SettingsStore.shared))
         w.orderFrontRegardless()
         debugWindow = w

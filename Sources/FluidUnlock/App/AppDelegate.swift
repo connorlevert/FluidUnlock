@@ -30,6 +30,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let parts = (n.object as? String ?? "").split(separator: ":").map(String.init)
             if let raw = parts.first, let m = MethodID(rawValue: raw) { UnlockEngine.shared.debugShow(m, skin: parts.count > 1 ? parts[1] : nil) }
         }
+        // Scripted demo for recording a video of the hidden window.
+        dnc.addObserver(forName: .init("com.fluidunlock.debug.demo"), object: nil, queue: .main) { n in
+            let cmd = n.object as? String ?? ""
+            switch cmd {
+            case "on": UnlockEngine.demoMode = true
+            case "off": UnlockEngine.demoMode = false
+            case "picker": UnlockEngine.shared.debugPicker()
+            default: NotificationCenter.default.post(name: .fluidDemo, object: cmd)
+            }
+        }
         dnc.addObserver(forName: .init("com.fluidunlock.debug.offscreen"), object: nil, queue: .main) { _ in OverlayController.shared.openDebugOffscreen() }
         dnc.addObserver(forName: .init("com.fluidunlock.debug.closeOffscreen"), object: nil, queue: .main) { _ in OverlayController.shared.closeDebugOffscreen() }
         dnc.addObserver(forName: .init("com.fluidunlock.debug.closePreview"), object: nil, queue: .main) { _ in OverlayController.shared.closePreview() }
@@ -177,4 +187,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch { Log.info("Launch at login failed: \(error)") }
     }
+}
+
+extension Notification.Name {
+    /// Demo-recording input: "press:1", "press:0", "click", "key".
+    static let fluidDemo = Notification.Name("FluidUnlockDemo")
 }

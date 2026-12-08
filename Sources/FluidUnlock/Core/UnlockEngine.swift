@@ -281,6 +281,13 @@ final class UnlockEngine: ObservableObject {
 
     /// Debug: show any method in the preview card (used for layout screenshots).
     var debugSkin: String?
+    /// Recording a demo video: success shows the unlocked screen but nothing closes.
+    static var demoMode = false
+    func debugPicker() {
+        debugSkin = nil; preview = true; successFlash = false; banner = nil; stepIndex = 0; queue = []; stepCount = 1
+        choices = factorPool.sorted { (MethodID.allCases.firstIndex(of: $0) ?? 0) < (MethodID.allCases.firstIndex(of: $1) ?? 0) }
+        screen = .picker; setCurrent(nil)
+    }
     func debugShow(_ m: MethodID, skin: String? = nil) { debugSkin = skin; screen = .method; preview = true; successFlash = false; banner = nil; stepIndex = 0; choices = []; queue = []; stepCount = 1; setCurrent(m) }
 
     /// Restart the current method (e.g. after losing a game).
@@ -384,6 +391,10 @@ final class UnlockEngine: ObservableObject {
 
     private func finish(source: String) {
         Synth.shared.unlockChime()
+        if preview && Self.demoMode {
+            successFlash = true
+            return
+        }
         if preview {
             successFlash = true
             StatsStore.shared.record("Preview: \(source)", success: true)

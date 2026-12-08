@@ -294,7 +294,8 @@ private struct MethodPickerGrid: View {
             VStack(spacing: 0) {
                 ForEach(0..<rows, id: \.self) { r in
                     HStack(spacing: 0) {
-                        ForEach(items[(r * cols)..<min(n, r * cols + cols)]) { m in
+                        // Safe slice: the list can change (or empty) while the grid is animating out.
+                        ForEach(Array(items.dropFirst(r * cols).prefix(cols))) { m in
                             Button { engine.select(m); Synth.shared.click() } label: {
                                 VStack(spacing: icon * 0.25) {
                                     Image(systemName: m.symbol).font(.system(size: icon, weight: .medium)).foregroundStyle(theme.accent)

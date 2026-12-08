@@ -22,9 +22,12 @@ struct HoldMethod: View {
                 .onEnded { _ in holding = false })
             .onReceive(timer) { _ in
                 guard !done else { return }
-                let secs = UnlockEngine.shared.themeTest != nil ? 2 : ctx.store.pDouble(.holdToUnlock, "seconds", 3)
+                let secs = UnlockEngine.shared.themeTest != nil || UnlockEngine.demoMode ? 2.5 : ctx.store.pDouble(.holdToUnlock, "seconds", 3)
                 progress = holding ? min(1, progress + tick / max(0.1, secs)) : max(0, progress - tick * 1.5)
                 if progress >= 1 { done = true; ctx.succeed() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .fluidDemo)) { n in
+                if let c = n.object as? String, c.hasPrefix("press:") { holding = c == "press:1" }
             }
     }
 }
@@ -39,14 +42,16 @@ struct AnyKeyMethod: View {
     var body: some View {
         PressFace(skin: skin, verb: .click, progress: progress, active: active)
             .contentShape(Rectangle())
-            .onTapGesture {
-                guard !done else { return }
-                done = true
-                active = true
-                Haptics.tap()
-                withAnimation(.easeInOut(duration: 0.5)) { progress = 1 }
-                ctx.later(0.55) { ctx.succeed() }
-            }
+            .onTapGesture(perform: press)
+            .onReceive(NotificationCenter.default.publisher(for: .fluidDemo)) { n in if n.object as? String == "click" { press() } }
+    }
+    private func press() {
+        guard !done else { return }
+        done = true
+        active = true
+        Haptics.tap()
+        withAnimation(.easeInOut(duration: 0.5)) { progress = 1 }
+        ctx.later(0.55) { ctx.succeed() }
     }
 }
 
@@ -480,6 +485,7 @@ struct USBKeyMethod: View {
                 started = true
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .fluidDemo)) { n in if n.object as? String == "key" { started = true; accept() } }
         .onReceive(timer) { _ in
             guard !started, present else { return }
             started = true
@@ -495,7 +501,7 @@ struct USBKeyMethod: View {
         if skin == "none" { ctx.succeed(); return }
         // Step the progress ourselves (instead of animating to 1) so themes keep showing their
         // "verifying" text the whole time; the success screen that follows says it's unlocked.
-        let length = max(0.3, ctx.store.pDouble(.usbKey, "animLength", 1.5))
+        let length = UnlockEngine.demoMode ? 1.8 : max(0.3, ctx.store.pDouble(.usbKey, "animLength", 1.5))
         let steps = max(1, Int(length * 60) - 6)
         for i in 1...steps {
             ctx.later(Double(i) / 60) {
