@@ -206,4 +206,10 @@ If you enjoy FluidUnlock, Bitcoin donations are welcome:
 
 `bc1qas3dtu04kt4l5ty367gk6v5j0xe7rrajpwryzz`
 
+---
+
+## License
+
+Free and open source under the [MIT License](LICENSE).
+
 © 2026 Connor Le Vert
