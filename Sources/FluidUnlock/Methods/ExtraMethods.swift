@@ -355,6 +355,15 @@ struct WordleMethod: View {
         }
     }
 
+    /// Untried keys are light; letters not in the word go dark grey with faded text.
+    private func keyColor(_ m: LetterMark?) -> Color {
+        switch m {
+        case .absent: return Color(white: 0.12)
+        case .present, .correct: return color(m!)
+        default: return Color.white.opacity(0.22)
+        }
+    }
+
     private var keyMarks: [Character: LetterMark] {
         var d: [Character: LetterMark] = [:]
         func rank(_ m: LetterMark) -> Int { [.none: 0, .absent: 1, .present: 2, .correct: 3][m] ?? 0 }
@@ -384,7 +393,8 @@ struct WordleMethod: View {
     private func key(_ label: String, _ w: CGFloat, mark: LetterMark? = nil, _ action: @escaping () -> Void) -> some View {
         Button { action(); Synth.shared.click() } label: {
             Text(label).frame(width: w, height: 32)
-                .background((mark.map(color) ?? .clear) == .clear ? Color.white.opacity(0.13) : color(mark!), in: RoundedRectangle(cornerRadius: 5))
+                .foregroundStyle(mark == .absent ? Color.white.opacity(0.35) : Color.white)
+                .background(keyColor(mark), in: RoundedRectangle(cornerRadius: 5))
         }
         .buttonStyle(.hit)
     }
