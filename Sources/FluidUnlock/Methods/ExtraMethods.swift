@@ -112,6 +112,7 @@ struct WinkCodeMethod: View {
     @EnvironmentObject var ctx: ChallengeContext
     @StateObject private var model = WinkModel()
     @State private var progress = 0
+    @State private var entered: [WinkToken] = []
     @State private var sequence: [WinkToken] = []
     var body: some View {
         HStack(spacing: 16) {
@@ -129,14 +130,15 @@ struct WinkCodeMethod: View {
             sequence = ctx.store.p(.winkCode, "template", "left,double,right").split(separator: ",").compactMap { WinkToken(rawValue: String($0)) }
             if sequence.isEmpty { sequence = [.left, .right] }
             model.swap = ctx.store.pBool(.winkCode, "swap", false)
+            // Collect a full sequence, then check it; only the count is shown.
             model.onToken = { t in
-                if t == sequence[progress] {
-                    progress += 1
-                    Haptics.align()
-                    if progress >= sequence.count { ctx.succeed() }
-                } else {
-                    progress = t == sequence[0] ? 1 : 0
-                }
+                entered.append(t)
+                progress = entered.count
+                Haptics.align()
+                guard entered.count >= sequence.count else { return }
+                let ok = entered == sequence
+                entered = []; progress = 0
+                if ok { ctx.succeed() } else { ctx.fail("Wrong wink code", attempt: true) }
             }
             model.start()
         }

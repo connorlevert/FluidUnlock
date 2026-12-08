@@ -102,13 +102,18 @@ struct FaceMetrics {
 
 final class ExpressionModel: FrameModel {
     @Published var status = "Relax your face (calibrating)…"
+    /// How many expressions have been entered so far (never which were right).
     @Published var progress = 0
     var sequence: [Expression] = []
     var requireFace = false
     var faceThreshold: Float = 0.5
-    var onDone: (() -> Void)?
+    /// Called with true/false once a full sequence has been entered.
+    var onResult: ((Bool) -> Void)?
     private var baseline: [FaceMetrics] = []
+    private var entered: [Expression] = []
+    private var candidate: Expression?
     private var hold = 0
+    private var armed = true            // must relax (neutral) between expressions
     private var faceOK = false
 
     override func process(_ pb: CVPixelBuffer) {
@@ -121,19 +126,26 @@ final class ExpressionModel: FrameModel {
         }
         if baseline.count < 8 { baseline.append(m); return }
         let b = FaceMetrics.avg(baseline)
-        guard progress < sequence.count else { return }
-        let target = sequence[progress]
-        if m.matches(target, base: b) { hold += 1 } else { hold = 0 }
-        // Show what the camera sees, never the secret sequence.
         let seen = Expression.allCases.first { $0 != .neutral && m.matches($0, base: b) } ?? .neutral
+        if seen == candidate { hold += 1 } else { candidate = seen; hold = 1 }
+        var result: Bool?
+        if hold == 3 {
+            if seen == .neutral { armed = true }
+            else if armed, !sequence.isEmpty {
+                armed = false
+                entered.append(seen)
+                Haptics.align()
+                if entered.count >= sequence.count {
+                    result = entered == sequence
+                    entered = []
+                }
+            }
+        }
+        let n = entered.count, r = result
         onMain {
             self.status = "Seeing: \(seen.title)"
-            if self.hold >= 3 {
-                self.hold = 0
-                self.progress += 1
-                Haptics.align()
-                if self.progress >= self.sequence.count { self.onDone?() }
-            }
+            self.progress = n
+            if let r { self.onResult?(r) }
         }
     }
 }
@@ -163,11 +175,14 @@ struct ExpressionMethod: View {
             }
         }
         .onAppear {
-            model.sequence = ctx.store.p(.expression, "template", "smile,eyebrows").split(separator: ",").compactMap { Expression(rawValue: String($0)) }
+            // Neutral is the "relax" between expressions, so it isn't an entry itself.
+            model.sequence = ctx.store.p(.expression, "template", "smile,eyebrows").split(separator: ",").compactMap { Expression(rawValue: String($0)) }.filter { $0 != .neutral }
             if model.sequence.isEmpty { model.sequence = [.smile] }
             model.requireFace = ctx.store.pBool(.expression, "requireFace", false)
             model.faceThreshold = Float(ctx.store.pDouble(.face, "threshold", 0.5))
-            model.onDone = { [weak ctx] in ctx?.succeed() }
+            model.onResult = { [weak ctx] ok in
+                if ok { ctx?.succeed() } else { ctx?.fail("Wrong expressions", attempt: true) }
+            }
             model.start()
         }
         .onDisappear { model.stop() }
@@ -247,7 +262,8 @@ final class HandModel: FrameModel {
 struct HandGestureMethod: View {
     @EnvironmentObject var ctx: ChallengeContext
     @StateObject private var model = HandModel()
-    @State private var progress = 0
+    /// Signs entered so far. Only the count is shown; the whole sequence is checked at the end.
+    @State private var entered: [HandSign] = []
     @State private var waitingRelease = false
     @State private var hand: String?
 
@@ -257,25 +273,24 @@ struct HandGestureMethod: View {
             CameraBubble(size: 140)
             VStack(alignment: .leading, spacing: 8) {
                 Text("Show your secret hand signs").font(.headline)
-                SecretChips(count: seq.count, progress: progress)
+                SecretChips(count: seq.count, progress: entered.count)
                 Text(model.sign.map { "Seeing \($0.emoji)" } ?? "…").font(.title2)
             }
         }
         .onAppear { model.start() }
         .onDisappear { model.stop() }
         .onChange(of: model.sign) { _, s in
-            guard let s, progress < seq.count else { if s == nil { waitingRelease = false }; return }
-            if waitingRelease { if s != seq[progress - 1] { waitingRelease = false } else { return } }
-            if s == seq[progress] {
-                progress += 1
-                hand = model.chirality
-                Haptics.align()
-                waitingRelease = true
-                if progress == seq.count { ctx.succeed(UnlockOutcome(profileHint: hand)) }
-            } else if progress > 0 && s != seq[progress - 1] {
-                progress = 0
-                ctx.fail("Wrong sign", attempt: true)
-            }
+            guard let s, !seq.isEmpty else { if s == nil { waitingRelease = false }; return }
+            // Change sign (or drop your hand) before the next one counts.
+            if waitingRelease { if s != entered.last { waitingRelease = false } else { return } }
+            entered.append(s)
+            hand = model.chirality
+            Haptics.align()
+            waitingRelease = true
+            guard entered.count >= seq.count else { return }
+            let ok = entered == seq
+            entered = []
+            if ok { ctx.succeed(UnlockOutcome(profileHint: hand)) } else { ctx.fail("Wrong hand signs", attempt: true) }
         }
     }
 }
