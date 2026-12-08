@@ -92,9 +92,15 @@ struct MethodConfigView: View {
             Text("Tip: use as the relaxed method for trusted networks/devices.").foregroundStyle(.secondary)
         case .face: FaceEnrollment()
         case .expression:
-            SequenceBuilder(title: "Expression sequence", options: Expression.allCases.map { ($0.rawValue, $0.title) }, value: store.str(m, "template", "smile,eyebrows"))
+            SequenceBuilder(title: "Expression sequence", options: Expression.allCases.filter { $0 != .neutral }.map { ($0.rawValue, $0.title) }, value: store.str(m, "template", "smile,eyebrows"))
+                .onAppear {
+                    // Older sequences could include Neutral; it's no longer an input, so drop it.
+                    let t = store.p(m, "template")
+                    let cleaned = t.split(separator: ",").filter { $0 != "neutral" }.joined(separator: ",")
+                    if cleaned != t { store.setP(m, "template", cleaned) }
+                }
             Toggle("Also require a face match (enrol under Face Recognition)", isOn: store.bool(m, "requireFace", false))
-            Text("Calibrates on your neutral face for the first second, so relax when it starts.").font(.caption).foregroundStyle(.secondary)
+            Text("Calibrates on your neutral face for the first second, so relax when it starts. Relax back to neutral between expressions — that's how it knows the next one has started.").font(.caption).foregroundStyle(.secondary)
         case .handGesture:
             SequenceBuilder(title: "Hand-sign sequence", options: HandSign.allCases.map { ($0.rawValue, $0.title) }, value: store.str(m, "template"))
             Text("The hand you use (left/right) is passed to After Unlock → Profiles.").font(.caption).foregroundStyle(.secondary)
