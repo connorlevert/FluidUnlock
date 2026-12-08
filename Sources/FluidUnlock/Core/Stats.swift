@@ -56,4 +56,30 @@ final class StatsStore: ObservableObject {
     var methodBreakdown: [(String, Int)] {
         Dictionary(grouping: events.filter(\.success), by: \.method).mapValues(\.count).sorted { $0.value > $1.value }
     }
+
+    // MARK: Menu bar summary
+
+    var unlocksThisWeek: Int {
+        let start = Calendar.current.date(byAdding: .day, value: -6, to: Calendar.current.startOfDay(for: Date()))!
+        return events.filter { $0.success && $0.date >= start }.count
+    }
+    var unlocksAllTime: Int { events.filter(\.success).count }
+    var successRate: Int? {
+        events.isEmpty ? nil : Int((Double(unlocksAllTime) / Double(events.count) * 100).rounded())
+    }
+    /// Most-used FluidUnlock method (manual macOS unlocks don't count).
+    var favouriteFluidMethod: (String, Int)? {
+        methodBreakdown.first { $0.0 != "System (manual)" }
+    }
+    var lastUnlock: UnlockEvent? { events.last(where: \.success) }
+    /// Days in a row (ending today or yesterday) with at least one unlock.
+    var streak: Int {
+        let cal = Calendar.current
+        let days = Set(events.filter(\.success).map { cal.startOfDay(for: $0.date) })
+        var day = cal.startOfDay(for: Date())
+        if !days.contains(day) { day = cal.date(byAdding: .day, value: -1, to: day)! }
+        var n = 0
+        while days.contains(day) { n += 1; day = cal.date(byAdding: .day, value: -1, to: day)! }
+        return n
+    }
 }

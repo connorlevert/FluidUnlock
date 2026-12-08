@@ -81,15 +81,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NotificationCenter.default.addObserver(forName: .fluidUnlockShowMenuIcon, object: nil, queue: .main) { [weak self] _ in self?.statusItem?.isVisible = true }
     }
 
+    /// Stats block at the top of the menu bar menu.
+    private func addStats(to menu: NSMenu) {
+        let st = StatsStore.shared
+        func line(_ text: String, symbol: String, bold: Bool = false) {
+            let item = NSMenuItem(title: text, action: nil, keyEquivalent: "")
+            item.attributedTitle = NSAttributedString(string: text, attributes: [
+                .font: bold ? NSFont.boldSystemFont(ofSize: NSFont.systemFontSize) : NSFont.menuFont(ofSize: 0),
+                .foregroundColor: NSColor.labelColor])
+            item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            item.isEnabled = false
+            menu.addItem(item)
+        }
+        line("FluidUnlock", symbol: "lock.open.fill", bold: true)
+        let fails = st.failuresToday
+        line("Today: \(st.unlocksToday) unlock\(st.unlocksToday == 1 ? "" : "s")\(fails > 0 ? " · \(fails) failed" : "")", symbol: "calendar")
+        line("This week: \(st.unlocksThisWeek) · All time: \(st.unlocksAllTime)", symbol: "chart.bar.fill")
+        if let r = st.successRate { line("Success rate: \(r)%", symbol: "checkmark.seal") }
+        if st.streak > 1 { line("Streak: \(st.streak) days in a row", symbol: "flame.fill") }
+        if let (m, n) = st.favouriteFluidMethod { line("Favourite: \(m) (\(n)×)", symbol: "star.fill") }
+        if let last = st.lastUnlock {
+            let when = RelativeDateTimeFormatter().localizedString(for: last.date, relativeTo: Date())
+            line("Last unlock: \(last.method), \(when)", symbol: "clock")
+        }
+        let intruders = IntruderService.shared.records.count
+        if intruders > 0 { line("Intruders caught: \(intruders)", symbol: "person.fill.questionmark") }
+    }
+
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         let s = SettingsStore.shared.s
-        let header = NSMenuItem(title: "FluidUnlock — \(StatsStore.shared.unlocksToday) unlocks today", action: nil, keyEquivalent: "")
-        header.isEnabled = false
-        menu.addItem(header)
+        addStats(to: menu)
         menu.addItem(.separator())
         menu.addItem(withTitle: "Lock Now  (⌃⌥⌘L)", action: #selector(lockNow), keyEquivalent: "l").target = self
-        menu.addItem(withTitle: "Preview Lock Screen Overlay", action: #selector(preview), keyEquivalent: "p").target = self
         let toggle = NSMenuItem(title: "Overlay Enabled", action: #selector(toggleOverlay), keyEquivalent: "")
         toggle.state = s.overlayEnabled ? .on : .off
         toggle.target = self
@@ -99,7 +123,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(withTitle: "⚠️ Grant Accessibility Permission…", action: #selector(grantAX), keyEquivalent: "").target = self
         }
         menu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
-        menu.addItem(withTitle: "Run First-Time Setup…", action: #selector(openSetupAction), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit FluidUnlock", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }
