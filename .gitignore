@@ -1,0 +1,13 @@
+# Build output
+build/
+.build/
+*.xcodeproj/xcuserdata/
+.swiftpm/
+DerivedData/
+.DS_Store
+
+# Local code-signing identity (contains a PRIVATE KEY) — never commit
+signing/
+*.p12
+*.key
+*.pem
