@@ -105,7 +105,7 @@ Every method can be the main unlock, part of a chain, a gatekeeper challenge or 
 | Method | What you do |
 |---|---|
 | Secret Passphrase | Say a secret phrase (on-device speech recognition). |
-| Whistle / Hum a Melody | Whistle or hum a secret melody (key-independent). |
+| Melody | Whistle or hum a secret melody (key-independent). |
 | Scream to Unlock | Get loud enough to pass the decibel threshold. |
 | Instrument Chord / Note | Play a chord on a MIDI keyboard or a note on a real instrument. |
 

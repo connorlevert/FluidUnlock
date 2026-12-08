@@ -98,7 +98,7 @@ enum MethodID: String, Codable, CaseIterable, Identifiable {
         case .rockPaperScissors: return "Rock, Paper, Scissors"
         case .passphrase: return "Secret Passphrase"
         case .clapPattern: return "Clap / Snap Rhythm"
-        case .melody: return "Whistle / Hum a Melody"
+        case .melody: return "Melody"
         case .scream: return "Scream to Unlock"
         case .instrument: return "Instrument Chord / Note"
         case .touchID: return "Touch ID"
