@@ -6,6 +6,16 @@ Your normal Mac password and Touch ID always keep working.
 
 **Requires:** macOS 14 Sonoma or later, Apple silicon Mac (for the prebuilt download).
 
+## Screenshots
+
+| | | |
+|:-:|:-:|:-:|
+| <img src="docs/screenshots/slideToUnlock_ios6.jpg" alt="Slide to Unlock — iOS 6" width="280"><br><sub>Slide to Unlock — iOS 6</sub> | <img src="docs/screenshots/pin_aqua.jpg" alt="PIN — Aqua" width="280"><br><sub>PIN — Aqua</sub> | <img src="docs/screenshots/pin_hacker.jpg" alt="PIN — Hacker" width="280"><br><sub>PIN — Hacker</sub> |
+| <img src="docs/screenshots/holdToUnlock_scanner.jpg" alt="Hold to Unlock — Scanner rings" width="280"><br><sub>Hold to Unlock — Scanner rings</sub> | <img src="docs/screenshots/rotaryDial_bakelite.jpg" alt="Rotary Phone — Bakelite" width="280"><br><sub>Rotary Phone — Bakelite</sub> | <img src="docs/screenshots/safeDial.jpg" alt="Safe Combination" width="280"><br><sub>Safe Combination</sub> |
+| <img src="docs/screenshots/pattern_retroOS.jpg" alt="Pattern — Retro" width="280"><br><sub>Pattern — Retro</sub> | <img src="docs/screenshots/pattern_ios26.jpg" alt="Pattern — iOS 26" width="280"><br><sub>Pattern — iOS 26</sub> | <img src="docs/screenshots/usbKey_radar.jpg" alt="USB Hardware Key — Radar" width="280"><br><sub>USB Hardware Key — Radar</sub> |
+| <img src="docs/screenshots/weatherPassword.jpg" alt="Weather Pick" width="280"><br><sub>Weather Pick</sub> | <img src="docs/screenshots/emojiPassword.jpg" alt="Emoji Password" width="280"><br><sub>Emoji Password</sub> | <img src="docs/screenshots/wordle.jpg" alt="Word Guess" width="280"><br><sub>Word Guess</sub> |
+
+
 ---
 
 ## Install
