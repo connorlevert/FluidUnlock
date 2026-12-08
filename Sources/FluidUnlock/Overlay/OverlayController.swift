@@ -24,6 +24,8 @@ final class OverlayController {
     static let shared = OverlayController()
     private var panels: [(NSWindow, CGDirectDisplayID)] = []
     private var previewWindow: NSWindow?
+    /// The visible Preview Overlay window is open (not the hidden screenshot window).
+    var previewOpen: Bool { previewWindow != nil }
     private var fullscreen = false
     private var sleeping = false
     private(set) var visible = false
@@ -53,6 +55,7 @@ final class OverlayController {
     func prepare() {
         for (w, _) in panels { w.orderOut(nil) }
         panels = []
+        EdgeLight.shared.prepare(screens: targetScreens, level: NSWindow.Level(rawValue: Self.topLevel.rawValue - 1))
         for screen in targetScreens {
             let w = OverlayPanel(contentRect: bandRect(for: screen), styleMask: [.borderless, .fullSizeContentView], backing: .buffered, defer: false)
             w.isOpaque = false
@@ -206,6 +209,7 @@ final class OverlayController {
         w.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         previewWindow = w
+        EdgeLight.shared.watch(UnlockEngine.shared.current)
     }
 
     // MARK: Debug offscreen render target (layout screenshots without covering the user's screen)

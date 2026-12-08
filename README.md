@@ -181,6 +181,7 @@ Every method can be the main unlock, part of a chain, a gatekeeper challenge or 
 - Trusted Bluetooth devices with BLE signal-strength proximity, USB devices, and Wi-Fi/Ethernet networks.
 - iPhone Shortcuts companion (local HTTP server with a token — no app needed).
 - Auto-lock when your face leaves the camera, and a ⌃⌥⌘L lock hotkey.
+- Edge light: the screen edges glow white to light your face when it's too dark for camera methods.
 
 **Intruder capture**
 - Photo (and optional audio) of anyone who fails to unlock, in a gallery.

@@ -110,6 +110,7 @@ final class UnlockEngine: ObservableObject {
     func systemUnlocked() {
         let wasOurs = unlockedByUs
         isLocked = false
+        EdgeLight.shared.watch(nil)
         unlocking = false
         unlockTimeoutWork?.cancel()
         activeTroll = nil
@@ -132,6 +133,7 @@ final class UnlockEngine: ObservableObject {
 
     func endPreview() {
         preview = false
+        EdgeLight.shared.watch(nil)
         if themeTest != nil { themeTest = nil; debugSkin = nil }
         context?.retire()
         context = nil
@@ -215,6 +217,7 @@ final class UnlockEngine: ObservableObject {
 
     private func setCurrent(_ m: MethodID?) {
         current = m
+        EdgeLight.shared.watch(m)
         inGateStage = stepIndex >= gateStartIndex
         session = UUID()
         context?.retire()
@@ -391,6 +394,7 @@ final class UnlockEngine: ObservableObject {
 
     private func finish(source: String) {
         Synth.shared.unlockChime()
+        EdgeLight.shared.watch(nil)
         if preview && Self.demoMode {
             successFlash = true
             return

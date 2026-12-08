@@ -195,6 +195,7 @@ struct AppSettings: Codable {
     var useSkyLight = true
     var lockSpaceLevel = 400
     var unlockTimeout = 6.0
+    var edgeLight = true            // glow the screen edges when it is too dark for camera methods
     var successHold = 0.0          // seconds the "Unlocked" screen shows before the password is typed
 
     // Security

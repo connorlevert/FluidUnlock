@@ -671,6 +671,8 @@ struct AppearancePane: View {
             Section("Feel") {
                 LabeledSlider(label: "Show \"Unlocked\" for", value: $store.s.successHold, range: 0...30, format: "%.1fs")
                 Text("How long the unlocked screen stays before your Mac actually unlocks. 0 = straight away.").font(.caption).foregroundStyle(.secondary)
+                Toggle("Edge light when it's too dark for the camera", isOn: $store.s.edgeLight)
+                Text("Glows the screen edges white to light your face for camera methods (not Flashlight Blink or Shadow Code, which read light levels).").font(.caption).foregroundStyle(.secondary)
                 Toggle("Trackpad haptics", isOn: $store.s.haptics)
                 Picker("Haptic strength", selection: $store.s.hapticStrength) { Text("Light").tag(1); Text("Medium").tag(2); Text("Strong").tag(3) }
                     .pickerStyle(.segmented).frame(width: 300)
