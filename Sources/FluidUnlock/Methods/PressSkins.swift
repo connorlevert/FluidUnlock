@@ -493,13 +493,14 @@ struct USBKeyMethod: View {
         if skin == "none" { ctx.succeed(); return }
         // Step the progress ourselves (instead of animating to 1) so themes keep showing their
         // "verifying" text the whole time; the success screen that follows says it's unlocked.
-        let steps = 84
+        let length = max(0.3, ctx.store.pDouble(.usbKey, "animLength", 1.5))
+        let steps = max(1, Int(length * 60) - 6)
         for i in 1...steps {
             ctx.later(Double(i) / 60) {
                 let x = Double(i) / Double(steps)
                 progress = min(0.99, x < 0.5 ? 2 * x * x : 1 - pow(-2 * x + 2, 2) / 2)
             }
         }
-        ctx.later(1.5) { ctx.succeed() }
+        ctx.later(length) { ctx.succeed() }
     }
 }

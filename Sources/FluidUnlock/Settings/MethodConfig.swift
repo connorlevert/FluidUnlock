@@ -82,6 +82,9 @@ struct MethodConfigView: View {
             Text("\(WordBank.answers.count) built-in answers. Guesses are checked against the macOS dictionary.").foregroundStyle(.secondary)
         case .usbKey:
             SkinPicker(method: m)
+            if store.p(m, "skin", "default") != "none" {
+                LabeledSlider(label: "Animation length", value: store.dbl(m, "animLength", 1.5), range: 0.3...30, format: "%.1fs")
+            }
             NumberControl(label: "Delay if already plugged in (s)", value: store.int(m, "delay", 2), range: 0...60)
             USBKeyPicker()
         case .pressAnyKey:
