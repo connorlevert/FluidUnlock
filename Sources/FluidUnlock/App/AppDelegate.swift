@@ -98,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         line("Today: \(st.unlocksToday) unlock\(st.unlocksToday == 1 ? "" : "s")\(fails > 0 ? " · \(fails) failed" : "")", symbol: "calendar")
         line("This week: \(st.unlocksThisWeek) · All time: \(st.unlocksAllTime)", symbol: "chart.bar.fill")
         if let r = st.successRate { line("Success rate: \(r)%", symbol: "checkmark.seal") }
-        if st.streak > 1 { line("Streak: \(st.streak) days in a row", symbol: "flame.fill") }
+        if st.streak > 1 { line("Streak: \(st.streak) days", symbol: "flame.fill") }
         if let (m, n) = st.favouriteFluidMethod { line("Favourite: \(m) (\(n)×)", symbol: "star.fill") }
         if let last = st.lastUnlock {
             let when = RelativeDateTimeFormatter().localizedString(for: last.date, relativeTo: Date())
